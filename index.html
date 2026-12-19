@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>আয়-খরচ ট্র্যাকার</title>
+<meta name="claude:search" content="An advanced monthly income and expense tracker in Bangla. Browse months, log each income and expense item with name, amount and category in a month-wise list, then see a dashboard with savings, savings rate, target ring, budget bar, daily bar chart, running balance line, category breakdown and month-end projection. Like a personal finance or budget app.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f8;--card:#fff;--tx:#161a22;--mut:#6b7280;--bd:#e4e7ee;--inc:#10b981;--exp:#f43f5e;--ac:#6366f1;--soft:#eef0ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b21;--tx:#eef0f4;--mut:#98a1ad;--bd:#272c34;--soft:#222640;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#181b21;--tx:#eef0f4;--mut:#98a1ad;--bd:#272c34;--soft:#222640;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.45}
+.w{max-width:600px;margin:0 auto;padding:14px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.top h1{font-size:19px;margin:0}
+.nav{display:flex;align-items:center;gap:6px}
+.nav b{min-width:112px;text-align:center;font-size:15px}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 11px;cursor:pointer}
+.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font-weight:600}
+.tabs button.on{background:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{font-size:14px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.hero{background:linear-gradient(135deg,#6366f1,#10b981);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hero small{opacity:.85;font-size:12px;display:block}
+.hero h2{margin:0 0 10px;font-size:32px}
+.hr{display:flex;gap:8px}
+.hr>div{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:7px 9px}
+.hr b{font-size:15px}
+.tg{display:flex;gap:14px;align-items:center}
+.rt{font-size:15px;font-weight:700;fill:var(--tx)}
+.pb{height:9px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}
+.pb i{display:block;height:100%;border-radius:6px}
+svg{width:100%;height:auto;display:block}
+.sv text{fill:var(--mut);font-size:8px}
+.cr{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.cr span:first-child{width:78px}
+.cr .pb{flex:1;margin:0}
+.cr span:last-child{width:70px;text-align:right;color:var(--mut)}
+.in2{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.in2:last-child{border:0}
+.in2 span{color:var(--mut)}
+.st{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.st label{font-size:12px;color:var(--mut)}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 9px;margin-top:3px}
+.dy{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:8px}
+.dy.td{border-color:var(--ac);box-shadow:0 0 0 2px var(--soft)}
+.dh{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+.dh span{color:var(--mut);font-size:12px}
+.dh u{text-decoration:none;background:var(--ac);color:#fff;border-radius:8px;padding:0 7px;font-size:11px}
+.dh i{margin-left:auto;font-style:normal;font-weight:600;font-size:13px}
+.pos{color:var(--inc)}.neg{color:var(--exp)}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dg input,.dg select{margin:0}
+.dg .i{border-color:var(--inc)}.dg .e{border-color:var(--exp)}
+.dg .n{grid-column:1/-1}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{flex:1}.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.dg .pri{background:var(--ac);color:#fff;border:0;padding:10px;font-weight:600}.it{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}.it>i{width:9px;height:9px;border-radius:50%;flex:none}.it span{flex:1;min-width:0;overflow-wrap:anywhere}.it em{display:block;font-style:normal;font-size:11px;color:var(--mut)}.it button{padding:1px 7px;color:var(--mut);border-radius:8px}.dh i span{margin-left:6px}
+.mut{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><h1>📒 আয়-খরচ ট্র্যাকার</h1>
+<div class="nav"><button id="pv">‹</button><b id="ml"></b><button id="nx">›</button></div></div>
+<div class="tabs"><button id="t1" class="on">ড্যাশবোর্ড</button><button id="t2">খরচের লিস্ট</button></div>
+<section id="v1">
+<div id="dash"></div>
+<div class="card"><h3>সেটিং</h3>
+<div class="st">
+<label>আয়ের টার্গেট<input id="tg" type="number" inputmode="decimal" placeholder="0"></label>
+<label>খরচের বাজেট<input id="bg" type="number" inputmode="decimal" placeholder="0"></label>
+<label>মুদ্রা<input id="cu" maxlength="4"></label>
+</div>
+<button id="clr" style="margin-top:10px;color:var(--mut)">এই মাসের সব মুছুন</button>
+</div>
+</section>
+<section id="v2" style="display:none">
+<div class="card"><h3>নতুন এন্ট্রি যোগ করুন</h3>
+<div class="seg"><button id="ty1" class="on">খরচ</button><button id="ty2">আয়</button></div>
+<div class="dg"><select id="fd"></select><input id="fa" type="number" inputmode="decimal" placeholder="কত টাকা">
+<input class="n" id="fn" type="text" placeholder="কীসে খরচ? (যেমন: চাল, রিকশা ভাড়া)">
+<select class="n" id="fk"></select>
+<button class="n pri" id="ad">+ যোগ করুন</button></div></div>
+<div id="list"></div></section>
+</div>
+<script>
+var BN="০১২৩৪৫৬৭৮৯",WD=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+var MN=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+var CATS=[["খাবার","#f59e0b"],["যাতায়াত","#3b82f6"],["বাসা ও বিল","#8b5cf6"],["কেনাকাটা","#ec4899"],["স্বাস্থ্য","#14b8a6"],["বিনোদন","#f97316"],["অন্যান্য","#94a3b8"]];
+var $=function(i){return document.getElementById(i)};
+function bn(s){return String(s).replace(/\d/g,function(d){return BN[+d]})}
+function fm(n){return bn((Math.round(n*100)/100).toLocaleString("en-IN",{maximumFractionDigits:2}))}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+var mem={};
+function ld(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return mem[k]||null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}
+var now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+var last=ld("inc:last");if(last){var p=last.split("-");Y=+p[0];M=+p[1]-1}
+var S;
+function key(){return "inc:"+Y+"-"+String(M+1).padStart(2,"0")}
+function days(){return new Date(Y,M+1,0).getDate()}
+function sg(v,c){return (v<0?"−":"")+c+fm(Math.abs(v))}
+function load(){
+  var o=ld(key())||{};
+  S={x:o.x||[],t:o.t||"",b:o.b||"",c:o.c||"৳"};
+  if(!o.x){
+    for(var q in (o.d||{}))if(+o.d[q]>0)S.x.push({d:+q,t:"i",n:"আয়",a:+o.d[q],k:null});
+    for(var q2 in (o.e||{}))if(+o.e[q2]>0)S.x.push({d:+q2,t:"e",n:(o.n||{})[q2]||"খরচ",a:+o.e[q2],k:(o.k&&o.k[q2]!=null)?+o.k[q2]:6});
+  }
+  sv("inc:last",Y+"-"+String(M+1).padStart(2,"0"));
+  $("ml").textContent=MN[M]+" "+bn(Y);
+  $("tg").value=S.t;$("bg").value=S.b;$("cu").value=S.c;
+  build();calc();
+}
+function save(){sv(key(),S)}
+function build(){
+  var n=days(),o='<option value="0">📅 পুরো মাসের (তারিখ ছাড়া)</option>';
+  for(var i=1;i<=n;i++)o+='<option value="'+i+'">'+bn(i)+' '+MN[M]+'</option>';
+  $("fd").innerHTML=o;
+  $("fd").value=(Y===now.getFullYear()&&M===now.getMonth())?now.getDate():1;
+  rl();
+}
+function rl(){
+  var g={},c=S.c||"৳",h="";
+  S.x.forEach(function(r,idx){(g[r.d]=g[r.d]||[]).push([r,idx])});
+  Object.keys(g).map(Number).sort(function(a,b){return (b||99)-(a||99)}).forEach(function(d){
+    var si=0,se=0,isT=(Y===now.getFullYear()&&M===now.getMonth()&&d===now.getDate());
+    var rows=g[d].map(function(q){
+      var r=q[0],ci=r.k==null?6:r.k;
+      if(r.t==="i")si+=r.a;else se+=r.a;
+      return '<div class="it"><i style="background:'+(r.t==="i"?"var(--inc)":CATS[ci][1])+'"></i><span>'+esc(r.n||(r.t==="i"?"আয়":"খরচ"))+(r.t==="e"?'<em>'+CATS[ci][0]+'</em>':'')+'</span><b class="'+(r.t==="i"?"pos":"neg")+'">'+(r.t==="i"?"+":"−")+c+fm(r.a)+'</b><button data-x="'+q[1]+'">✕</button></div>';
+    }).join("");
+    h+='<div class="dy'+(isT?" td":"")+'"><div class="dh"><b>'+(d?bn(d)+" "+MN[M]:"📅 পুরো মাসের (তারিখ ছাড়া)")+'</b><span>'+(d?WD[new Date(Y,M,d).getDay()]:MN[M])+'</span>'+(isT?'<u>আজ</u>':'')+'<i>'+(si?'<span class="pos">আয় '+c+fm(si)+'</span>':'')+(se?'<span class="neg">খরচ '+c+fm(se)+'</span>':'')+'</i></div>'+rows+'</div>';
+  });
+  $("list").innerHTML=h||'<div class="card mut">এই মাসে এখনও কোনো এন্ট্রি নেই। ওপরে আয় বা খরচ যোগ করুন।</div>';
+}
+function oldBuild(){
+  var n=days(),h="",isNow=(Y===now.getFullYear()&&M===now.getMonth());
+  for(var i=1;i<=n;i++){
+    var wd=new Date(Y,M,i).getDay(),td=isNow&&i===now.getDate();
+    var opts=CATS.map(function(c,j){return '<option value="'+j+'"'+((S.k[i]==null?6:S.k[i])===j?" selected":"")+'>'+c[0]+'</option>'}).join("");
+    h+='<div class="dy'+(td?" td":"")+'" id="d'+i+'"><div class="dh"><b>'+bn(i)+" "+MN[M]+'</b><span>'+WD[wd]+'</span>'+(td?'<u>আজ</u>':'')+'<i id="nt'+i+'"></i></div>'
+     +'<div class="dg"><input class="i" type="number" inputmode="decimal" placeholder="আয়" data-f="d" data-i="'+i+'" value="'+(S.d[i]||"")+'">'
+     +'<input class="e" type="number" inputmode="decimal" placeholder="খরচ" data-f="e" data-i="'+i+'" value="'+(S.e[i]||"")+'">'
+     +'<select data-f="k" data-i="'+i+'">'+opts+'</select>'
+     +'<input class="n" type="text" placeholder="নোট (ঐচ্ছিক)" data-f="n" data-i="'+i+'" value="'+esc(S.n[i]||"")+'"></div></div>';
+  }
+  $("list").innerHTML=h;
+}
+function calc(){
+  var n=days(),c=S.c||"৳",si=0,se=0,cnt=0,bi=0,bdI=0,be=0,bdE=0,run=0,cum=[],ct=CATS.map(function(){return 0});
+  var D={},E={};
+  S.x.forEach(function(r){if(r.d>n)return;if(r.t==="i")D[r.d]=(D[r.d]||0)+r.a;else{E[r.d]=(E[r.d]||0)+r.a;ct[r.k==null?6:r.k]+=r.a}});
+  si+=D[0]||0;se+=E[0]||0;run+=(D[0]||0)-(E[0]||0);
+  for(var i=1;i<=n;i++){
+    var v=+D[i]||0,x=+E[i]||0;
+    si+=v;se+=x;if(v>0)cnt++;
+    if(v>bi){bi=v;bdI=i}if(x>be){be=x;bdE=i}
+    
+    run+=v-x;cum.push(run);
+    var el=$("nt"+i);
+    if(el){if(v||x){el.textContent=(v-x<0?"−":"+")+fm(Math.abs(v-x));el.className=v-x<0?"neg":"pos"}else el.textContent=""}
+  }
+  var net=si-se,rate=si>0?Math.round(net/si*100):0;
+  var h='<div class="hero"><small>মাসের সঞ্চয়</small><h2>'+sg(net,c)+'</h2><div class="hr"><div><small>আয়</small><b>'+c+fm(si)+'</b></div><div><small>খরচ</small><b>'+c+fm(se)+'</b></div><div><small>সঞ্চয়ের হার</small><b>'+bn(rate)+'%</b></div></div></div>';
+  var t=+S.t,b=+S.b;
+  if(t>0){
+    var pc=Math.min(100,si/t*100),off=213.6*(1-pc/100);
+    h+='<div class="card tg"><svg width="84" height="84" viewBox="0 0 84 84" style="width:84px;flex:none"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--bd)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--inc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="'+off+'" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" class="rt">'+bn(Math.round(si/t*100))+'%</text></svg><div><b>আয়ের টার্গেট '+c+fm(t)+'</b><div class="mut">'+(si>=t?"টার্গেট পূরণ হয়েছে 🎉":"বাকি "+c+fm(t-si))+'</div></div></div>';
+  }
+  if(b>0){
+    var bp=se/b*100;
+    h+='<div class="card"><h3>খরচের বাজেট</h3><b>'+c+fm(se)+' / '+c+fm(b)+'</b><div class="pb"><i style="width:'+Math.min(100,bp)+'%;background:'+(bp>100?"var(--exp)":bp>80?"#f59e0b":"var(--inc)")+'"></i></div><div class="mut">'+(bp>100?"বাজেটের চেয়ে "+c+fm(se-b)+" বেশি খরচ হয়েছে":"বাকি আছে "+c+fm(b-se)+" · "+bn(Math.round(bp))+"% খরচ")+'</div></div>';
+  }
+  var W=340,H=120,mx=Math.max(bi,be,1),bw=W/n,bars="",lbl="";
+  for(var j=1;j<=n;j++){
+    var iv=+D[j]||0,ev=+E[j]||0,x0=(j-1)*bw,ih=iv/mx*(H-16),eh=ev/mx*(H-16);
+    bars+='<rect x="'+(x0+bw*.1)+'" y="'+(H-16-ih)+'" width="'+bw*.38+'" height="'+ih+'" rx="1.5" fill="var(--inc)"/><rect x="'+(x0+bw*.52)+'" y="'+(H-16-eh)+'" width="'+bw*.38+'" height="'+eh+'" rx="1.5" fill="var(--exp)"/>';
+    if(j===1||j%5===0)lbl+='<text x="'+(x0+bw/2)+'" y="'+(H-3)+'" text-anchor="middle">'+bn(j)+'</text>';
+  }
+  h+='<div class="card"><h3>দিনওয়ারি আয় (সবুজ) ও খরচ (লাল)</h3><svg class="sv" viewBox="0 0 '+W+' '+H+'">'+bars+lbl+'</svg></div>';
+  var lo=Math.min(0,Math.min.apply(null,cum)),hi=Math.max(0,Math.max.apply(null,cum)),sp=(hi-lo)||1,LH=110;
+  function yy(v){return 6+(hi-v)/sp*(LH-12)}
+  var pts=cum.map(function(v,i){return ((i+.5)*bw).toFixed(1)+","+yy(v).toFixed(1)}).join(" ");
+  h+='<div class="card"><h3>জমা হিসাবের গতি (আয় − খরচ)</h3><svg class="sv" viewBox="0 0 '+W+' '+LH+'"><line x1="0" x2="'+W+'" y1="'+yy(0)+'" y2="'+yy(0)+'" stroke="var(--bd)" stroke-dasharray="4 3"/><polyline points="'+pts+'" fill="none" stroke="var(--ac)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="'+((n-.5)*bw)+'" cy="'+yy(cum[n-1])+'" r="3.5" fill="var(--ac)"/></svg></div>';
+  if(se>0){
+    var ord=ct.map(function(v,i){return [v,i]}).filter(function(q){return q[0]>0}).sort(function(a,b){return b[0]-a[0]});
+    h+='<div class="card"><h3>খরচ কোথায় গেল</h3>'+ord.map(function(q){return '<div class="cr"><span>'+CATS[q[1]][0]+'</span><div class="pb"><i style="width:'+(q[0]/se*100)+'%;background:'+CATS[q[1]][1]+'"></i></div><span>'+c+fm(q[0])+'</span></div>'}).join("")+'</div>';
+  }
+  var rows=[];
+  if(bi>0)rows.push(["সেরা আয়ের দিন",bn(bdI)+" "+MN[M]+" · "+c+fm(bi)]);
+  if(be>0)rows.push(["সবচেয়ে বেশি খরচের দিন",bn(bdE)+" "+MN[M]+" · "+c+fm(be)]);
+  if(cnt>0)rows.push(["দৈনিক গড় আয়",c+fm((si-(D[0]||0))/cnt)+" ("+bn(cnt)+" দিনে)"]);
+  if(se>0)rows.push(["দৈনিক গড় খরচ",c+fm(se/n)]);
+  if(Y===now.getFullYear()&&M===now.getMonth()&&si>0)rows.push(["মাস শেষে আনুমানিক আয়",c+fm((si-(D[0]||0))/now.getDate()*n+(D[0]||0))]);
+  h+=rows.length?'<div class="card"><h3>এক নজরে</h3>'+rows.map(function(r){return '<div class="in2"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join("")+'</div>':'<div class="card mut">“খরচের লিস্ট” ট্যাবে গিয়ে আয় ও খরচ যোগ করুন, এখানে হিসাব ও চার্ট দেখা যাবে।</div>';
+  $("dash").innerHTML=h;
+}
+$("list").oninput=$("list").onchange=function(e){
+  var t=e.target,f=t.dataset.f,i=t.dataset.i;if(!f)return;
+  if(f==="n"){if(t.value)S.n[i]=t.value;else delete S.n[i]}
+  else if(f==="k"){S.k[i]=+t.value}
+  else{if(t.value==="")delete S[f][i];else S[f][i]=+t.value}
+  save();calc();
+};
+$("tg").oninput=function(){S.t=this.value;save();calc()};
+$("bg").oninput=function(){S.b=this.value;save();calc()};
+$("cu").oninput=function(){S.c=this.value||"৳";save();calc()};
+function mv(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}load()}
+var typ="e";
+$("fk").innerHTML=CATS.map(function(c,j){return '<option value="'+j+'"'+(j===6?" selected":"")+'>'+c[0]+'</option>'}).join("");
+function setTy(t){typ=t;$("ty1").className=t==="e"?"on":"";$("ty2").className=t==="i"?"on":"";$("fk").style.display=t==="e"?"":"none";$("fd").value=t==="i"?0:((Y===now.getFullYear()&&M===now.getMonth())?now.getDate():1);$("fn").placeholder=t==="e"?"কীসে খরচ? (যেমন: চাল, রিকশা ভাড়া)":"আয়ের উৎস (যেমন: বেতন, YouTube, ফ্রিল্যান্স)"}
+$("ty1").onclick=function(){setTy("e")};$("ty2").onclick=function(){setTy("i")};
+$("ad").onclick=function(){
+  var a=+$("fa").value;if(!(a>0)){$("fa").focus();return}
+  S.x.push({d:+$("fd").value,t:typ,n:$("fn").value.trim(),a:a,k:typ==="e"?+$("fk").value:null});
+  $("fa").value="";$("fn").value="";save();rl();calc();$("fn").focus();
+};
+$("list").onclick=function(e){var x=e.target.dataset&&e.target.dataset.x;if(x==null)return;S.x.splice(+x,1);save();rl();calc()};
+$("pv").onclick=function(){mv(-1)};$("nx").onclick=function(){mv(1)};
+function tab(n){$("v1").style.display=n===1?"":"none";$("v2").style.display=n===2?"":"none";$("t1").className=n===1?"on":"";$("t2").className=n===2?"on":""}
+$("t1").onclick=function(){tab(1)};
+$("t2").onclick=function(){tab(2);var td=document.querySelector(".dy.td");if(td)td.scrollIntoView({block:"center"})};
+$("clr").onclick=function(){
+  var b=$("clr");
+  if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="নিশ্চিত? আবার চাপুন";setTimeout(function(){b.dataset.s="";b.textContent="এই মাসের সব মুছুন"},3000);return}
+  S.x=[];save();b.dataset.s="";b.textContent="এই মাসের সব মুছুন";build();calc();
+};
+load();
+</script>
+</body>
+</html>
